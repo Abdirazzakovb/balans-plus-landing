@@ -148,6 +148,7 @@
       align-items: center;
       gap: 28px;
       list-style: none;
+      margin-left: auto;
     }
 
     .nav-links a {
@@ -275,6 +276,7 @@
     /* Section common */
     section {
       padding: 80px 0;
+      scroll-margin-top: 72px;
     }
 
     .section-head {
@@ -635,7 +637,7 @@
       }
     }
 
-    @media (max-width: 720px) {
+    @media (max-width: 700px) {
       .nav-links,
       .nav-actions .btn {
         display: none;
@@ -997,13 +999,15 @@
           <span>Balans Plus</span>
         </div>
         <p class="footer-note">Kichik biznes va YaTT uchun ishonchli buxgalteriya xizmati.</p>
+        <p class="footer-note">© 2026 Balans Plus. Barcha huquqlar himoyalangan.</p>
       </div>
 
-      <ul class="footer-links">
-        <li><a href="#xizmatlar">Xizmatlar</a></li>
-        <li><a href="#nega-biz">Nega biz?</a></li>
-        <li><a href="#ariza">Bepul konsultatsiya</a></li>
-      </ul>
+      <nav aria-label="Pastki menyu">
+        <ul class="footer-links">
+          <li><a href="#xizmatlar">Xizmatlar</a></li>
+          <li><a href="#ariza">Ariza</a></li>
+        </ul>
+      </nav>
     </div>
   </footer>
 

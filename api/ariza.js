@@ -1,3 +1,5 @@
+import { saqlaAriza } from "../db.js";
+
 const MAX_BODY_BYTES = 16 * 1024;
 const LIMITS = {
   fullNameMin: 2,
@@ -97,16 +99,6 @@ export default async function handler(req, res) {
     return sendJson(res, 405, { ok: false, error: "Faqat POST so‘rovi qabul qilinadi." });
   }
 
-  const botToken = process.env.BOT_TOKEN;
-  const chatId = process.env.CHAT_ID;
-
-  if (!botToken || !chatId) {
-    return sendJson(res, 500, {
-      ok: false,
-      error: "Server sozlamalari to‘liq emas (BOT_TOKEN yoki CHAT_ID topilmadi).",
-    });
-  }
-
   let body;
   try {
     body = await parseJsonBody(req);
@@ -126,8 +118,34 @@ export default async function handler(req, res) {
   }
 
   const { fullName, phone, serviceType, note } = check.values;
+
+  let arizaId;
+  try {
+    const saved = saqlaAriza({
+      ism: fullName,
+      telefon: phone,
+      xizmat: serviceType,
+      izoh: note,
+    });
+    arizaId = saved.id;
+  } catch (err) {
+    console.error("SQLite saqlash xatoligi:", err);
+    return sendJson(res, 500, {
+      ok: false,
+      error: "Arizani bazaga saqlashda xatolik yuz berdi.",
+    });
+  }
+
+  const botToken = process.env.BOT_TOKEN;
+  const chatId = process.env.CHAT_ID;
+
+  if (!botToken || !chatId) {
+    console.warn("BOT_TOKEN yoki CHAT_ID topilmadi; ariza faqat bazaga saqlandi:", arizaId);
+    return sendJson(res, 200, { ok: true, id: arizaId, telegramSent: false });
+  }
+
   const text = [
-    "Yangi ariza",
+    `Yangi ariza #${arizaId}`,
     "",
     `Ism: ${fullName}`,
     `Telefon: ${phone}`,
@@ -135,6 +153,7 @@ export default async function handler(req, res) {
     `Izoh: ${note || "Ko‘rsatilmagan"}`,
   ].join("\n");
 
+  let telegramSent = false;
   try {
     const tgRes = await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
       method: "POST",
@@ -146,18 +165,14 @@ export default async function handler(req, res) {
     });
 
     const tgData = await tgRes.json().catch(() => null);
-    if (!tgRes.ok || !tgData?.ok) {
-      return sendJson(res, 502, {
-        ok: false,
-        error: "Telegramga xabar yuborishda xatolik yuz berdi.",
-      });
+    if (tgRes.ok && tgData?.ok) {
+      telegramSent = true;
+    } else {
+      console.error("Telegramga xabar yuborishda xatolik:", tgData || tgRes.status);
     }
-
-    return sendJson(res, 200, { ok: true });
-  } catch {
-    return sendJson(res, 502, {
-      ok: false,
-      error: "Telegram serveri bilan bog‘lanib bo‘lmadi.",
-    });
+  } catch (err) {
+    console.error("Telegram serveri bilan bog‘lanib bo‘lmadi:", err);
   }
+
+  return sendJson(res, 200, { ok: true, id: arizaId, telegramSent });
 }

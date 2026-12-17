@@ -1,5 +1,7 @@
 .env
 .env.local
 .env.*.local
+arizalar.db
+arizalar.db-*
 node_modules/
 .DS_Store

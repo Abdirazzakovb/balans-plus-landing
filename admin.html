@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Panel — Balans Plus</title>
+  <style>
+    :root {
+      --navy-950: #071426;
+      --navy-900: #0b1e36;
+      --navy-800: #132f54;
+      --green-600: #059669;
+      --green-500: #10b981;
+      --green-50: #ecfdf5;
+      --slate-900: #0f172a;
+      --slate-700: #334155;
+      --slate-500: #64748b;
+      --slate-200: #e2e8f0;
+      --slate-100: #f1f5f9;
+      --bg-light: #f6f9fc;
+      --white: #ffffff;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --radius-md: 12px;
+      --shadow-sm: 0 4px 16px rgba(11, 30, 54, 0.06);
+      --transition: 0.2s ease;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      background-color: var(--bg-light);
+      color: var(--slate-900);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      background-color: var(--navy-950);
+      color: var(--white);
+      padding: 24px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+      border-right: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--white);
+      font-weight: 700;
+      font-size: 1.15rem;
+      text-decoration: none;
+    }
+
+    .logo-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--green-500), var(--green-600));
+      display: grid;
+      place-items: center;
+      color: var(--white);
+      font-weight: 800;
+      font-size: 1rem;
+    }
+
+    .sidebar-subtitle {
+      font-size: 0.78rem;
+      color: rgba(255, 255, 255, 0.55);
+      margin-top: 4px;
+    }
+
+    .side-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .side-link {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      color: rgba(255, 255, 255, 0.8);
+      text-decoration: none;
+      font-size: 0.94rem;
+      font-weight: 500;
+      transition: background-color var(--transition), color var(--transition);
+    }
+
+    .side-link:hover {
+      background-color: rgba(255, 255, 255, 0.08);
+      color: var(--white);
+    }
+
+    .side-link.active {
+      background-color: rgba(16, 185, 129, 0.16);
+      color: var(--green-500);
+      font-weight: 600;
+    }
+
+    /* Main */
+    .main {
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      min-width: 0;
+    }
+
+    .page-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .page-head h1 {
+      font-size: 1.55rem;
+      color: var(--navy-900);
+    }
+
+    /* Toolbar */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      background-color: var(--white);
+      padding: 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--slate-200);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .search-input {
+      flex: 1 1 240px;
+      padding: 10px 14px;
+      border-radius: 9px;
+      border: 1.5px solid var(--slate-200);
+      font-family: inherit;
+      font-size: 0.94rem;
+      color: var(--slate-900);
+    }
+
+    .filter-select {
+      padding: 10px 14px;
+      border-radius: 9px;
+      border: 1.5px solid var(--slate-200);
+      font-family: inherit;
+      font-size: 0.94rem;
+      color: var(--slate-900);
+      background-color: var(--white);
+      cursor: pointer;
+    }
+
+    .search-input:focus,
+    .filter-select:focus {
+      outline: none;
+      border-color: var(--green-500);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 9px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      transition: background-color var(--transition);
+    }
+
+    .btn-primary {
+      background-color: var(--green-500);
+      color: var(--white);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--green-600);
+    }
+
+    .btn-danger {
+      background-color: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid rgba(220, 38, 38, 0.25);
+      padding: 6px 12px;
+      font-size: 0.85rem;
+    }
+
+    .btn-danger:hover {
+      background-color: #fee2e2;
+    }
+
+    /* Stats */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(120px, 1fr));
+      gap: 14px;
+    }
+
+    .stat-card {
+      background-color: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .stat-label {
+      font-size: 0.82rem;
+      color: var(--slate-500);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .stat-value {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--navy-900);
+      margin-top: 4px;
+    }
+
+    .stat-card.yangi .stat-value { color: #2563eb; }
+    .stat-card.jarayonda .stat-value { color: #d97706; }
+    .stat-card.mijoz .stat-value { color: var(--green-600); }
+    .stat-card.rad .stat-value { color: var(--danger); }
+
+    /* Table */
+    .table-card {
+      background-color: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.92rem;
+    }
+
+    thead {
+      background-color: var(--slate-100);
+      border-bottom: 1px solid var(--slate-200);
+    }
+
+    th,
+    td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--slate-200);
+      vertical-align: middle;
+    }
+
+    th {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--slate-700);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+    }
+
+    tbody tr:hover {
+      background-color: #f8fafc;
+    }
+
+    .note-cell {
+      max-width: 240px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: var(--slate-700);
+    }
+
+    .status-select {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1.5px solid var(--slate-200);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      background-color: var(--white);
+      cursor: pointer;
+    }
+
+    .empty-state {
+      padding: 36px 20px;
+      text-align: center;
+      color: var(--slate-500);
+      font-size: 0.96rem;
+    }
+
+    .status-banner {
+      display: none;
+      padding: 10px 14px;
+      border-radius: 9px;
+      font-size: 0.9rem;
+    }
+
+    .status-banner.error {
+      display: block;
+      background-color: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid rgba(220, 38, 38, 0.3);
+    }
+
+    @media (max-width: 960px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        padding: 14px 18px;
+      }
+
+      .side-nav {
+        flex-direction: row;
+      }
+
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div>
+        <a href="/admin" class="logo">
+          <span class="logo-mark">B+</span>
+          <span>Balans Plus</span>
+        </a>
+        <div class="sidebar-subtitle">Admin panel</div>
+      </div>
+
+      <nav class="side-nav" aria-label="Admin menyu">
+        <a href="/admin" class="side-link active">Arizalar</a>
+        <a href="/" class="side-link">Bosh sahifa</a>
+      </nav>
+    </aside>
+
+    <main class="main">
+      <div class="page-head">
+        <h1>Arizalar boshqaruvi</h1>
+      </div>
+
+      <div class="toolbar">
+        <input
+          type="search"
+          id="searchInput"
+          class="search-input"
+          placeholder="Ism, telefon, xizmat yoki izoh bo‘yicha qidirish..."
+          aria-label="Qidiruv"
+        />
+
+        <select id="statusFilter" class="filter-select" aria-label="Holat filtri">
+          <option value="">Barcha holatlar</option>
+          <option value="yangi">Yangi</option>
+          <option value="jarayonda">Jarayonda</option>
+          <option value="mijoz">Mijoz</option>
+          <option value="rad">Rad</option>
+        </select>
+
+        <button type="button" id="exportCsvBtn" class="btn btn-primary">
+          Excel'ga yuklash
+        </button>
+      </div>
+
+      <div id="statusBanner" class="status-banner" role="alert"></div>
+
+      <section class="stats-grid" aria-label="Holatlar statistikasi">
+        <div class="stat-card">
+          <div class="stat-label">Jami</div>
+          <div class="stat-value" id="statJami">0</div>
+        </div>
+        <div class="stat-card yangi">
+          <div class="stat-label">Yangi</div>
+          <div class="stat-value" id="statYangi">0</div>
+        </div>
+        <div class="stat-card jarayonda">
+          <div class="stat-label">Jarayonda</div>
+          <div class="stat-value" id="statJarayonda">0</div>
+        </div>
+        <div class="stat-card mijoz">
+          <div class="stat-label">Mijoz</div>
+          <div class="stat-value" id="statMijoz">0</div>
+        </div>
+        <div class="stat-card rad">
+          <div class="stat-label">Rad</div>
+          <div class="stat-value" id="statRad">0</div>
+        </div>
+      </section>
+
+      <section class="table-card" aria-label="Arizalar jadvali">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Ism</th>
+                <th>Telefon</th>
+                <th>Xizmat</th>
+                <th>Izoh</th>
+                <th>Sana</th>
+                <th>Holat</th>
+                <th>Amal</th>
+              </tr>
+            </thead>
+            <tbody id="arizalarBody"></tbody>
+          </table>
+        </div>
+        <div id="emptyState" class="empty-state" hidden>Arizalar topilmadi.</div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const searchInput = document.getElementById("searchInput");
+      const statusFilter = document.getElementById("statusFilter");
+      const exportCsvBtn = document.getElementById("exportCsvBtn");
+      const tbody = document.getElementById("arizalarBody");
+      const emptyState = document.getElementById("emptyState");
+      const statusBanner = document.getElementById("statusBanner");
+
+      const statJami = document.getElementById("statJami");
+      const statYangi = document.getElementById("statYangi");
+      const statJarayonda = document.getElementById("statJarayonda");
+      const statMijoz = document.getElementById("statMijoz");
+      const statRad = document.getElementById("statRad");
+
+      const HOLAT_OPTIONS = [
+        { value: "yangi", label: "Yangi" },
+        { value: "jarayonda", label: "Jarayonda" },
+        { value: "mijoz", label: "Mijoz" },
+        { value: "rad", label: "Rad" },
+      ];
+
+      function showError(msg) {
+        statusBanner.textContent = msg;
+        statusBanner.className = "status-banner error";
+      }
+
+      function clearError() {
+        statusBanner.textContent = "";
+        statusBanner.className = "status-banner";
+      }
+
+      function buildQueryString() {
+        const params = new URLSearchParams();
+        const q = searchInput.value.trim();
+        const holat = statusFilter.value;
+        if (q) params.set("q", q);
+        if (holat) params.set("holat", holat);
+        const qs = params.toString();
+        return qs ? `?${qs}` : "";
+      }
+
+      function renderCounts(counts) {
+        statJami.textContent = String(counts.jami ?? 0);
+        statYangi.textContent = String(counts.yangi ?? 0);
+        statJarayonda.textContent = String(counts.jarayonda ?? 0);
+        statMijoz.textContent = String(counts.mijoz ?? 0);
+        statRad.textContent = String(counts.rad ?? 0);
+      }
+
+      function createTextCell(value, className) {
+        const td = document.createElement("td");
+        if (className) td.className = className;
+        td.textContent = value == null || value === "" ? "—" : String(value);
+        return td;
+      }
+
+      function renderRows(rows) {
+        tbody.textContent = "";
+        if (!rows || rows.length === 0) {
+          emptyState.hidden = false;
+          return;
+        }
+        emptyState.hidden = true;
+
+        for (const row of rows) {
+          const tr = document.createElement("tr");
+
+          tr.appendChild(createTextCell(row.id));
+          tr.appendChild(createTextCell(row.ism));
+          tr.appendChild(createTextCell(row.telefon));
+          tr.appendChild(createTextCell(row.xizmat));
+          tr.appendChild(createTextCell(row.izoh, "note-cell"));
+          tr.appendChild(createTextCell(row.yaratilgan));
+
+          const statusTd = document.createElement("td");
+          const select = document.createElement("select");
+          select.className = "status-select";
+          select.setAttribute("aria-label", `Ariza #${row.id} holati`);
+
+          for (const opt of HOLAT_OPTIONS) {
+            const optionEl = document.createElement("option");
+            optionEl.value = opt.value;
+            optionEl.textContent = opt.label;
+            if (row.holat === opt.value) {
+              optionEl.selected = true;
+            }
+            select.appendChild(optionEl);
+          }
+
+          select.addEventListener("change", async function () {
+            clearError();
+            select.disabled = true;
+            try {
+              const res = await fetch(`/api/admin/arizalar/${row.id}`, {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ holat: select.value }),
+              });
+              const data = await res.json().catch(() => ({}));
+              if (!res.ok || !data.ok) {
+                throw new Error(data.error || "Holatni yangilab bo‘lmadi.");
+              }
+              await loadArizalar();
+            } catch (err) {
+              showError(err.message || "Holatni yangilashda xatolik yuz berdi.");
+              await loadArizalar();
+            } finally {
+              select.disabled = false;
+            }
+          });
+
+          statusTd.appendChild(select);
+          tr.appendChild(statusTd);
+
+          const actionTd = document.createElement("td");
+          const deleteBtn = document.createElement("button");
+          deleteBtn.type = "button";
+          deleteBtn.className = "btn btn-danger";
+          deleteBtn.textContent = "O‘chirish";
+
+          deleteBtn.addEventListener("click", async function () {
+            if (!window.confirm(`#${row.id} raqamli arizani o‘chirishni tasdiqlaysizmi?`)) {
+              return;
+            }
+            clearError();
+            deleteBtn.disabled = true;
+            try {
+              const res = await fetch(`/api/admin/arizalar/${row.id}`, {
+                method: "DELETE",
+              });
+              const data = await res.json().catch(() => ({}));
+              if (!res.ok || !data.ok) {
+                throw new Error(data.error || "Arizani o‘chirib bo‘lmadi.");
+              }
+              await loadArizalar();
+            } catch (err) {
+              showError(err.message || "Arizani o‘chirishda xatolik yuz berdi.");
+              deleteBtn.disabled = false;
+            }
+          });
+
+          actionTd.appendChild(deleteBtn);
+          tr.appendChild(actionTd);
+
+          tbody.appendChild(tr);
+        }
+      }
+
+      async function loadArizalar() {
+        clearError();
+        try {
+          const res = await fetch(`/api/admin/arizalar${buildQueryString()}`);
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.ok) {
+            throw new Error(data.error || "Ma’lumotlarni yuklashda xatolik.");
+          }
+          renderCounts(data.counts || {});
+          renderRows(data.rows || []);
+        } catch (err) {
+          showError(err.message || "Server bilan bog‘lanishda xatolik.");
+        }
+      }
+
+      let searchTimer = null;
+      searchInput.addEventListener("input", function () {
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(loadArizalar, 220);
+      });
+
+      statusFilter.addEventListener("change", loadArizalar);
+
+      exportCsvBtn.addEventListener("click", function () {
+        window.location.href = `/api/admin/csv${buildQueryString()}`;
+      });
+
+      loadArizalar();
+    })();
+  </script>
+</body>
+</html>
